@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة العمر</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Tahoma,sans-serif;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+
+background:linear-gradient(
+135deg,
+#6a11cb,
+#2575fc
+);
+}
+
+.wrap{
+
+width:100%;
+max-width:520px;
+
+padding:30px;
+
+border-radius:25px;
+
+background:rgba(255,255,255,.12);
+
+backdrop-filter:blur(18px);
+
+border:1px solid rgba(255,255,255,.2);
+
+box-shadow:
+0 10px 35px rgba(0,0,0,.25);
+
+color:white;
+
+animation:fade .8s;
+}
+
+@keyframes fade{
+
+from{
+opacity:0;
+transform:translateY(30px);
+}
+
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+h2{
+font-size:30px;
+text-align:center;
+margin-bottom:8px;
+}
+
+.sub{
+text-align:center;
+opacity:.8;
+margin-bottom:25px;
+font-size:14px;
+}
+
+label{
+display:block;
+margin-bottom:8px;
+font-size:14px;
+}
+
+input[type=date]{
+
+width:100%;
+
+padding:14px;
+
+border:none;
+
+outline:none;
+
+border-radius:14px;
+
+font-size:16px;
+
+margin-bottom:20px;
+
+transition:.4s;
+}
+
+input[type=date]:focus{
+
+transform:scale(1.02);
+
+box-shadow:
+0 0 20px #8ec5ff;
+}
+
+.btn{
+
+width:100%;
+
+padding:15px;
+
+border:none;
+
+border-radius:14px;
+
+font-size:17px;
+
+font-weight:bold;
+
+color:white;
+
+cursor:pointer;
+
+background:linear-gradient(
+90deg,
+#ff6a00,
+#ee0979
+);
+
+transition:.4s;
+}
+
+.btn:hover{
+
+transform:translateY(-4px);
+
+box-shadow:
+0 10px 25px rgba(0,0,0,.3);
+
+}
+
+.grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(4,1fr);
+
+gap:14px;
+
+margin-top:20px;
+
+}
+
+.card{
+
+background:
+rgba(255,255,255,.15);
+
+padding:18px;
+
+border-radius:18px;
+
+text-align:center;
+
+transition:.4s;
+
+backdrop-filter:blur(15px);
+
+}
+
+.card:hover{
+
+transform:translateY(-5px);
+
+background:
+rgba(255,255,255,.25);
+
+}
+
+.full-card{
+
+background:
+rgba(255,255,255,.15);
+
+padding:18px;
+
+border-radius:18px;
+
+text-align:center;
+
+margin-top:15px;
+
+}
+
+.num{
+
+font-size:28px;
+
+font-weight:bold;
+
+margin-bottom:5px;
+}
+
+.lbl{
+
+font-size:13px;
+
+opacity:.85;
+
+}
+
+.live{
+
+text-align:center;
+
+margin-top:15px;
+
+font-size:12px;
+
+opacity:.7;
+
+}
+
+.result-section{
+
+display:none;
+
+animation:fade .8s;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="wrap">
+
+<h2>🎂 حاسبة العمر</h2>
+
+<p class="sub">
+أدخل تاريخ ميلادك واعرف عمرك بالتفصيل
+</p>
+
+<label>
+تاريخ الميلاد
+</label>
+
+<input type="date" id="dob">
+
+<button
+class="btn"
+onclick="calc()">
+
+احسب عمري 🚀
+
+</button>
+
+<div
+class="result-section"
+id="results">
+
+<div class="grid">
+
+<div class="card">
+<div class="num" id="r-years">0</div>
+<div class="lbl">سنة</div>
+</div>
+
+<div class="card">
+<div class="num" id="r-months">0</div>
+<div class="lbl">شهر</div>
+</div>
+
+<div class="card">
+<div class="num" id="r-total-weeks">0</div>
+<div class="lbl">أسبوع</div>
+</div>
+
+<div class="card">
+<div class="num" id="r-days">0</div>
+<div class="lbl">يوم</div>
+</div>
+
+<div class="card">
+<div class="num" id="r-hours">0</div>
+<div class="lbl">ساعة</div>
+</div>
+
+<div class="card">
+<div class="num" id="r-minutes">0</div>
+<div class="lbl">دقيقة</div>
+</div>
+
+<div class="card">
+<div class="num" id="r-seconds">0</div>
+<div class="lbl">ثانية</div>
+</div>
+
+</div>
+
+
+<div class="full-card">
+
+<div class="lbl">
+إجمالي الأيام التي عشتها
+</div>
+
+<div class="num" id="r-total-days">
+    0
+</div>
+
+</div>
+
+<p class="live">
+⏱ يتم تحديث الوقت تلقائيًا
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+const dobInput=
+document.getElementById("dob");
+
+dobInput.setAttribute(
+"max",
+new Date()
+.toISOString()
+.split("T")[0]
+);
+
+let interval=null;
+
+function calc(){
+
+const val=
+dobInput.value;
+
+if(!val){
+
+alert(
+"من فضلك اختر تاريخ الميلاد"
+);
+
+return;
+}
+
+const dob=
+new Date(
+val+"T00:00:00"
+);
+
+if(
+dob>new Date()
+){
+
+alert(
+"مينفعش تاريخ في المستقبل 😅"
+);
+
+return;
+}
+
+document
+.getElementById(
+"results"
+)
+.style.display=
+"block";
+
+if(interval)
+clearInterval(interval);
+
+update(dob);
+
+interval=
+setInterval(
+()=>update(dob),
+1000
+);
+
+}
+
+function update(dob){
+
+const now=
+new Date();
+
+const diffMs=
+now-dob;
+
+
+let y=
+now.getFullYear()
+-
+dob.getFullYear();
+
+let m=
+now.getMonth()
+-
+dob.getMonth();
+
+let d=
+now.getDate()
+-
+dob.getDate();
+
+if(d<0){
+
+m--;
+
+const prev=
+new Date(
+now.getFullYear(),
+now.getMonth(),
+0
+);
+
+d+=prev.getDate();
+}
+
+if(m<0){
+
+y--;
+
+m+=12;
+}
+
+const remHours=
+Math.floor(
+(diffMs%
+(1000*60*60*24))
+/
+(1000*60*60)
+);
+
+const remMinutes=
+Math.floor(
+(diffMs%
+(1000*60*60))
+/
+(1000*60)
+);
+
+const remSeconds=
+Math.floor(
+(diffMs%
+(1000*60))
+/
+1000
+);
+
+const totalDays=
+Math.floor(
+diffMs/
+(1000*60*60*24)
+);
+
+const totalWeeks=
+Math.floor(
+totalDays/7
+);
+
+document.getElementById("r-years").textContent=y.toLocaleString('ar');
+document.getElementById("r-months").textContent=m.toLocaleString('ar');
+document.getElementById("r-total-weeks").textContent=totalWeeks.toLocaleString('ar');
+document.getElementById("r-days").textContent=d.toLocaleString('ar');
+document.getElementById("r-hours").textContent=remHours.toLocaleString('ar');
+document.getElementById("r-minutes").textContent=remMinutes.toLocaleString('ar');
+document.getElementById("r-seconds").textContent=remSeconds.toLocaleString('ar');
+
+document.getElementById(
+"r-total-days"
+).textContent=
+totalDays.toLocaleString('ar')
++" يوم";
+
+}
+
+</script>
+
+</body>
+</html>
