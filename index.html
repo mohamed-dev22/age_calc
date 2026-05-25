@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>حاسبة العمر</title>
 
 <style>
@@ -47,21 +48,6 @@ box-shadow:
 0 10px 35px rgba(0,0,0,.25);
 
 color:white;
-
-animation:fade .8s;
-}
-
-@keyframes fade{
-
-from{
-opacity:0;
-transform:translateY(30px);
-}
-
-to{
-opacity:1;
-transform:translateY(0);
-}
 }
 
 h2{
@@ -80,10 +66,18 @@ font-size:14px;
 label{
 display:block;
 margin-bottom:8px;
-font-size:14px;
 }
 
-input[type=date]{
+.date-box{
+
+display:flex;
+
+gap:10px;
+
+margin-bottom:20px;
+}
+
+.date-box input{
 
 width:100%;
 
@@ -97,17 +91,7 @@ border-radius:14px;
 
 font-size:16px;
 
-margin-bottom:20px;
-
-transition:.4s;
-}
-
-input[type=date]:focus{
-
-transform:scale(1.02);
-
-box-shadow:
-0 0 20px #8ec5ff;
+text-align:center;
 }
 
 .btn{
@@ -134,16 +118,6 @@ background:linear-gradient(
 #ee0979
 );
 
-transition:.4s;
-}
-
-.btn:hover{
-
-transform:translateY(-4px);
-
-box-shadow:
-0 10px 25px rgba(0,0,0,.3);
-
 }
 
 .grid{
@@ -169,19 +143,6 @@ padding:18px;
 border-radius:18px;
 
 text-align:center;
-
-transition:.4s;
-
-backdrop-filter:blur(15px);
-
-}
-
-.card:hover{
-
-transform:translateY(-5px);
-
-background:
-rgba(255,255,255,.25);
 
 }
 
@@ -214,26 +175,27 @@ margin-bottom:5px;
 font-size:13px;
 
 opacity:.85;
-
-}
-
-.live{
-
-text-align:center;
-
-margin-top:15px;
-
-font-size:12px;
-
-opacity:.7;
-
 }
 
 .result-section{
-
 display:none;
+}
 
-animation:fade .8s;
+@media(max-width:600px){
+
+.grid{
+
+grid-template-columns:
+repeat(2,1fr);
+
+}
+
+.date-box{
+
+flex-direction:column;
+
+}
+
 }
 
 </style>
@@ -254,7 +216,24 @@ animation:fade .8s;
 تاريخ الميلاد
 </label>
 
-<input type="date" id="dob">
+<div class="date-box">
+
+<input
+type="number"
+id="day"
+placeholder="DD">
+
+<input
+type="number"
+id="month"
+placeholder="MM">
+
+<input
+type="number"
+id="year"
+placeholder="YYYY">
+
+</div>
 
 <button
 class="btn"
@@ -307,7 +286,6 @@ id="results">
 
 </div>
 
-
 <div class="full-card">
 
 <div class="lbl">
@@ -315,14 +293,10 @@ id="results">
 </div>
 
 <div class="num" id="r-total-days">
-    0
+0
 </div>
 
 </div>
-
-<p class="live">
-⏱ يتم تحديث الوقت تلقائيًا
-</p>
 
 </div>
 
@@ -330,47 +304,36 @@ id="results">
 
 <script>
 
-const dobInput=
-document.getElementById("dob");
+const day=
+document.getElementById("day");
 
-dobInput.setAttribute(
-"max",
-new Date()
-.toISOString()
-.split("T")[0]
-);
+const month=
+document.getElementById("month");
+
+const year=
+document.getElementById("year");
 
 let interval=null;
 
 function calc(){
 
-const val=
-dobInput.value;
+const d=day.value;
 
-if(!val){
+const m=month.value;
+
+const y=year.value;
+
+if(!d || !m || !y){
 
 alert(
-"من فضلك اختر تاريخ الميلاد"
+"من فضلك أدخل تاريخ الميلاد"
 );
 
 return;
 }
 
 const dob=
-new Date(
-val+"T00:00:00"
-);
-
-if(
-dob>new Date()
-){
-
-alert(
-"مينفعش تاريخ في المستقبل 😅"
-);
-
-return;
-}
+new Date(y,m-1,d);
 
 document
 .getElementById(
@@ -399,7 +362,6 @@ new Date();
 
 const diffMs=
 now-dob;
-
 
 let y=
 now.getFullYear()
@@ -437,30 +399,6 @@ y--;
 m+=12;
 }
 
-const remHours=
-Math.floor(
-(diffMs%
-(1000*60*60*24))
-/
-(1000*60*60)
-);
-
-const remMinutes=
-Math.floor(
-(diffMs%
-(1000*60*60))
-/
-(1000*60)
-);
-
-const remSeconds=
-Math.floor(
-(diffMs%
-(1000*60))
-/
-1000
-);
-
 const totalDays=
 Math.floor(
 diffMs/
@@ -472,19 +410,24 @@ Math.floor(
 totalDays/7
 );
 
-document.getElementById("r-years").textContent=y.toLocaleString('ar');
-document.getElementById("r-months").textContent=m.toLocaleString('ar');
-document.getElementById("r-total-weeks").textContent=totalWeeks.toLocaleString('ar');
-document.getElementById("r-days").textContent=d.toLocaleString('ar');
-document.getElementById("r-hours").textContent=remHours.toLocaleString('ar');
-document.getElementById("r-minutes").textContent=remMinutes.toLocaleString('ar');
-document.getElementById("r-seconds").textContent=remSeconds.toLocaleString('ar');
+document.getElementById("r-years").textContent=y;
+document.getElementById("r-months").textContent=m;
+document.getElementById("r-total-weeks").textContent=totalWeeks;
+document.getElementById("r-days").textContent=d;
+
+document.getElementById("r-hours").textContent=
+now.getHours();
+
+document.getElementById("r-minutes").textContent=
+now.getMinutes();
+
+document.getElementById("r-seconds").textContent=
+now.getSeconds();
 
 document.getElementById(
 "r-total-days"
 ).textContent=
-totalDays.toLocaleString('ar')
-+" يوم";
+totalDays+" يوم";
 
 }
 
